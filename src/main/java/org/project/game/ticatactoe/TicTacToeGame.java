@@ -26,6 +26,8 @@ public class TicTacToeGame implements GamePlay {
 
     private GameStatus status;
 
+    private Random random = new Random();
+
     public TicTacToeGame(PlayerIdentity creator) {
         this.playerX = creator;
         this.playerO = null;
@@ -52,8 +54,8 @@ public class TicTacToeGame implements GamePlay {
                 return false;
             }
 
-            int random = new Random().nextInt(2);
-            if (random == 0) {
+            int rando = random.nextInt(2);
+            if (rando == 0) {
                 currentPlayer = this.playerX;
             } else {
                 currentPlayer = this.playerO;

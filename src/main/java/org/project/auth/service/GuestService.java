@@ -29,11 +29,11 @@ public class GuestService {
         String name = validateAndNormalizeName(preferredName);
         UUID id = UUID.randomUUID();
         PlayerIdentity guest = new PlayerIdentity(
-                new PlayerId(
-                        PlayerType.GUEST,
-                        id.toString()
-                ),
-                name
+            new PlayerId(
+                PlayerType.GUEST,
+                id.toString()
+            ),
+            name
         );
 
         guests.put(id, guest);
@@ -47,7 +47,8 @@ public class GuestService {
         return guests.get(id);
     }
 
-    public void updateName(UUID id, String name) {
+    public PlayerIdentity updateName(String guestId, String name) {
+        UUID id = UUID.fromString(guestId);
         PlayerIdentity guest = guests.get(id);
 
         if (guest == null) {
@@ -55,25 +56,43 @@ public class GuestService {
         }
 
         guest.setDisplayName(validateAndNormalizeName(name));
+        return guest;
     }
 
     public PlayerIdentity getCurrentGuest(String guestId) {
         UUID id = UUID.fromString(guestId);
-
         PlayerIdentity guest = guests.get(id);
 
         if (guest == null) {
             throw new GuestNotFoundException(
-                    "Guest not found"
+                "Guest not found"
             );
         }
         return guest;
     }
 
+    public void deleteGuest(UUID id) {
+        guests.remove(id);
+    }
+
+    public GuestSessionResponse deleteCurrentGuest(String guestId) {
+        UUID id = UUID.fromString(guestId);
+        PlayerIdentity guest = guests.get(id);
+
+        if (guest == null) {
+            throw new GuestNotFoundException(
+                "Guest not found"
+            );
+        }
+        guests.remove(id);
+        ResponseCookie cookie = jwtUtils.getCleanJwtAccessCookie();
+        return new GuestSessionResponse(guest, cookie.toString());
+    }
+
     private String validateAndNormalizeName(String name) {
         if (name == null) {
             throw new InvalidPlayerNameException(
-                    "Le pseudo ne peut pas être vide."
+                "Le pseudo ne peut pas être vide."
             );
         }
 
@@ -85,7 +104,7 @@ public class GuestService {
 
         if (normalized.length() > MAX_NAME_LENGTH) {
             throw new InvalidPlayerNameException(
-                    "Le pseudo ne peut pas dépasser " + MAX_NAME_LENGTH + " caractères."
+                "Le pseudo ne peut pas dépasser " + MAX_NAME_LENGTH + " caractères."
             );
         }
 

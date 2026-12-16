@@ -23,7 +23,7 @@ class GuestServiceTest {
         jwtUtils = mock(JwtUtils.class);
         when(jwtUtils.generateTokenForGuest(any(), anyInt())).thenReturn("guest-token");
         when(jwtUtils.generateGuestJwtCookie("guest-token", 604800000))
-                .thenReturn(ResponseCookie.from("guest", "guest-token").build());
+            .thenReturn(ResponseCookie.from("guest", "guest-token").build());
         service = new GuestService(jwtUtils);
     }
 
@@ -47,17 +47,17 @@ class GuestServiceTest {
         assertThrows(InvalidPlayerNameException.class, () -> service.createGuest("  "));
         assertThrows(InvalidPlayerNameException.class, () -> service.createGuest("aaaaaaaaaaaaaaaaaaaaa"));
         assertEquals("abcdefghijklmnopqrst",
-                service.createGuest("abcdefghijklmnopqrst").guest().getDisplayName());
+            service.createGuest("abcdefghijklmnopqrst").guest().getDisplayName());
     }
 
     @Test
     void updatesGuestNameAfterValidation() {
         PlayerIdentity guest = service.createGuest("Alice").guest();
-        UUID id = UUID.fromString(guest.getId().value());
-        UUID random = UUID.randomUUID();
+        String id = guest.getId().value();
+        String random = UUID.randomUUID().toString();
 
-        service.updateName(id, "  Bob ");
-        assertEquals("Bob", service.getGuest(id).getDisplayName());
+        service.updateName(guest.getId().value(), "  Bob ");
+        assertEquals("Bob", service.getGuest(UUID.fromString(id)).getDisplayName());
         assertThrows(InvalidPlayerNameException.class, () -> service.updateName(id, ""));
         assertThrows(IllegalArgumentException.class, () -> service.updateName(random, "Bob"));
     }
@@ -67,7 +67,7 @@ class GuestServiceTest {
         String randomUuid = UUID.randomUUID().toString();
         assertThrows(IllegalArgumentException.class, () -> service.getCurrentGuest("not-a-uuid"));
         assertThrows(GuestNotFoundException.class,
-                () -> service.getCurrentGuest(randomUuid));
+            () -> service.getCurrentGuest(randomUuid));
         assertNull(service.getGuest(UUID.randomUUID()));
     }
 }
